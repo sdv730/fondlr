@@ -1,0 +1,1458 @@
+
+
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080910">
+<meta name="description" content="FONDLR – Software Development. Webbplatser, webbappar och digitala lösningar.">
+<title>FONDLR — Software Development</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#080910;
+  --panel:#121426;
+  --panel2:#191b30;
+  --purple:#987aff;
+  --blue:#648cff;
+  --text:#fff;
+  --muted:#999bb0;
+  --border:#ffffff17;
+  --green:#42d6a0;
+  --red:#ff777f;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  min-height:100vh;background:var(--bg);color:var(--text);
+  font-family:Inter,sans-serif;overflow-x:hidden
+}
+button,input,textarea{font:inherit}
+button,a{-webkit-tap-highlight-color:transparent}
+button{cursor:pointer}
+a{color:inherit;text-decoration:none}
+.hidden{display:none!important}
+.container{width:min(1120px,92%);margin:auto}
+
+nav{
+  min-height:76px;padding:0 6%;display:flex;align-items:center;
+  justify-content:space-between;gap:20px;position:sticky;top:0;z-index:20;
+  background:#080910ed;backdrop-filter:blur(18px);
+  border-bottom:1px solid var(--border)
+}
+.logo{border:0;background:none;color:white;font-size:25px;font-weight:900;letter-spacing:-2px}
+.logo span{color:var(--purple)}
+.nav-links{display:flex;align-items:center;gap:27px}
+.nav-links a{font-size:12px;color:var(--muted)}
+.nav-links a:hover{color:white}
+.nav-actions{display:flex;gap:9px;align-items:center}
+
+.btn{
+  min-height:44px;padding:0 20px;border:1px solid transparent;
+  border-radius:30px;background:linear-gradient(110deg,var(--purple),var(--blue));
+  color:white;font-size:12px;font-weight:700;transition:.2s
+}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.1)}
+.btn:disabled{opacity:.5;cursor:wait;transform:none}
+.btn-outline{background:transparent;border-color:var(--border)}
+.btn-white{background:white;color:#080910}
+.btn-small{min-height:37px;padding:0 15px}
+.btn-full{width:100%;border-radius:11px}
+
+.hero{
+  min-height:570px;padding:100px 20px;display:grid;place-items:center;
+  text-align:center;position:relative;overflow:hidden;isolation:isolate
+}
+.hero:before{
+  content:"";position:absolute;z-index:-1;width:500px;height:400px;
+  left:50%;top:-200px;transform:translateX(-50%);
+  background:#754aff;filter:blur(140px);opacity:.23
+}
+.eyebrow{
+  display:inline-block;padding:9px 16px;margin-bottom:25px;
+  border:1px solid #987aff55;border-radius:30px;
+  color:#c6b7ff;background:#987aff12;font-size:10px;
+  font-weight:700;letter-spacing:2px
+}
+h1{font-size:clamp(48px,9vw,92px);line-height:.98;letter-spacing:-.08em;font-weight:900}
+.gradient{
+  background:linear-gradient(100deg,#b69aff,#648cff);
+  color:transparent;background-clip:text;-webkit-background-clip:text
+}
+.hero p{
+  max-width:570px;margin:25px auto 0;color:var(--muted);
+  font-size:14px;line-height:1.9
+}
+.hero-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin-top:30px}
+
+.section{padding:85px 0}
+.section-label{color:var(--purple);font-size:10px;font-weight:800;letter-spacing:3px}
+.section-title{margin-top:15px;font-size:clamp(32px,5vw,48px);letter-spacing:-.06em}
+.section-description{max-width:570px;margin-top:15px;color:var(--muted);font-size:13px;line-height:1.9}
+
+.catalog{padding:65px 0 100px}
+.catalog-top{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;margin-bottom:30px}
+.catalog-top h2{font-size:28px;letter-spacing:-1px}
+.search{
+  width:min(300px,100%);height:44px;padding:0 16px;
+  border:1px solid var(--border);border-radius:30px;
+  background:var(--panel);color:white;outline:none
+}
+.search:focus{border-color:var(--purple)}
+.categories{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:28px}
+.category{
+  padding:10px 16px;border:1px solid var(--border);border-radius:30px;
+  background:transparent;color:var(--muted);font-size:11px
+}
+.category.active,.category:hover{background:#987aff20;color:white;border-color:#987aff80}
+
+.products{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.product{
+  overflow:hidden;border:1px solid var(--border);border-radius:18px;
+  background:linear-gradient(145deg,#17182b,#0d0e18);transition:.25s
+}
+.product:hover{transform:translateY(-5px);border-color:#987aff80}
+.product-image{
+  height:155px;display:grid;place-items:center;font-size:52px;
+  background:radial-gradient(circle,#7656d844,transparent 70%),#17172a
+}
+.product-info{padding:22px}
+.product-category{color:#b29aff;font-size:9px;letter-spacing:2px;text-transform:uppercase}
+.product h3{margin:11px 0;font-size:17px}
+.product-description{min-height:62px;color:var(--muted);font-size:12px;line-height:1.8}
+.product-bottom{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:20px}
+.price{font-size:20px;font-weight:800}
+.price small{display:block;margin-top:3px;color:var(--muted);font-size:9px;font-weight:400}
+.buy{min-height:37px;padding:0 14px;font-size:10px}
+.empty{grid-column:1/-1;padding:45px;text-align:center;color:var(--muted);border:1px solid var(--border);border-radius:15px}
+
+.process{background:#0d0e19}
+.process-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:35px}
+.process-card{padding:27px;border:1px solid var(--border);border-radius:17px;background:#ffffff04}
+.process-number{color:#b29aff;font-size:25px;font-weight:900}
+.process-card h3{margin:15px 0 9px;font-size:15px}
+.process-card p{color:var(--muted);font-size:12px;line-height:1.8}
+
+.cta{text-align:center;padding:100px 20px;background:radial-gradient(ellipse at center,#49307835,transparent 70%)}
+.cta h2{margin:18px 0;font-size:clamp(34px,6vw,58px);letter-spacing:-.06em}
+.cta p{margin-bottom:25px;color:var(--muted);font-size:13px}
+
+footer{
+  display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap;
+  padding:28px 6%;border-top:1px solid var(--border);
+  color:var(--muted);font-size:10px
+}
+footer strong{color:white;font-size:17px}
+
+/* AUTH */
+.auth-area{
+  min-height:calc(100vh - 76px);display:grid;place-items:center;padding:55px 18px;
+  background:radial-gradient(circle at 15% 20%,#39276a65,transparent 40%),
+  radial-gradient(circle at 85% 80%,#153b7450,transparent 40%)
+}
+.auth-card{
+  width:min(100%,440px);padding:35px;border:1px solid var(--border);
+  border-radius:23px;background:#111325f2;box-shadow:0 30px 100px #0008
+}
+.auth-logo{margin-bottom:28px;font-size:22px;font-weight:900;letter-spacing:-1px}
+.auth-logo span{color:var(--purple)}
+.auth-card h2{font-size:27px;letter-spacing:-1px}
+.subtitle{margin:10px 0 25px;color:var(--muted);font-size:12px;line-height:1.8}
+.field{margin-bottom:17px}
+.field label{display:block;margin-bottom:8px;font-size:11px;font-weight:600}
+.field input,.field textarea{
+  width:100%;padding:13px 14px;border:1px solid #34364c;border-radius:10px;
+  background:#0c0e1b;color:white;outline:none;font-size:13px
+}
+.field input{height:47px}
+.field textarea{min-height:115px;resize:vertical;line-height:1.6}
+.field input:focus,.field textarea:focus{border-color:var(--purple)}
+.auth-links{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:20px}
+.text-link{border:0;background:none;color:#b29aff;font-size:11px}
+.text-link:hover{color:white}
+.back-home{display:block;margin-top:25px;text-align:center;color:var(--muted);font-size:11px}
+.message{display:none;margin-top:16px;padding:12px;border-radius:10px;font-size:11px;line-height:1.7;overflow-wrap:anywhere}
+.message.success{display:block;background:#42d6a012;border:1px solid #42d6a045;color:#a4f3d0}
+.message.error{display:block;background:#ff777f12;border:1px solid #ff777f45;color:#ffaaaa}
+
+/* DASHBOARD */
+.dashboard{min-height:80vh;padding:60px 0 100px}
+.dashboard-top{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:30px}
+.dashboard-top h1{font-size:35px;margin:12px 0}
+.dashboard-top p{color:var(--muted);font-size:12px}
+.dashboard-grid{display:grid;grid-template-columns:1fr 1fr;gap:17px}
+.dashboard-card{padding:25px;border:1px solid var(--border);border-radius:17px;background:linear-gradient(145deg,#16172a,#0e0f1a)}
+.dashboard-card h3{margin-bottom:15px;font-size:16px}
+.profile-row{display:flex;justify-content:space-between;gap:15px;padding:12px 0;border-bottom:1px solid var(--border);font-size:11px}
+.profile-row span:first-child{color:var(--muted)}
+.profile-row span:last-child{text-align:right;overflow-wrap:anywhere}
+.profile-card{grid-column:1/-1}
+.order-item{padding:14px 0;border-bottom:1px solid var(--border)}
+.order-item:last-child{border:0}
+.order-item strong{font-size:12px}
+.order-item p{margin-top:5px;color:var(--muted);font-size:10px;line-height:1.7}
+.status{color:#b29aff}
+
+/* ORDER */
+.order-layout{min-height:calc(100vh - 76px);padding:55px 0 90px}
+.order-box{width:min(100%,680px);margin:auto;padding:30px;border:1px solid var(--border);border-radius:22px;background:var(--panel)}
+.order-box h1{font-size:32px;letter-spacing:-.05em}
+.order-box>p{margin:12px 0 25px;color:var(--muted);font-size:12px;line-height:1.8}
+.summary{display:flex;justify-content:space-between;gap:15px;padding:17px;margin-bottom:22px;border-radius:12px;background:#ffffff08;font-size:12px}
+.notice{padding:13px;margin:15px 0;border:1px solid #987aff55;border-radius:10px;background:#987aff12;color:#c7b9ff;font-size:10px;line-height:1.7}
+
+@media(max-width:850px){
+  .products{grid-template-columns:repeat(2,1fr)}
+  .process-grid{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+  nav{padding:0 4%;min-height:68px}
+  .nav-links{display:none}
+  .products{grid-template-columns:1fr}
+  .hero{min-height:510px;padding:80px 17px}
+  .hero p{font-size:12px}
+  .section{padding:65px 0}
+  .dashboard-grid{grid-template-columns:1fr}
+  .profile-card{grid-column:auto}
+  .auth-card,.order-box{padding:25px 20px}
+  footer{flex-direction:column}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;transition:none!important}
+}
+</style>
+</head>
+
+<body>
+
+<nav>
+  <button class="logo" id="homeButton">FOND<span>LR.</span></button>
+  <div class="nav-links" id="mainNav">
+    <a href="#services">Tjänster</a>
+    <a href="#process">Så fungerar det</a>
+  </div>
+  <div class="nav-actions">
+    <button class="btn btn-outline btn-small hidden" id="dashboardButton">Mitt konto</button>
+    <button class="btn btn-white btn-small" id="loginButtonTop">Logga in</button>
+  </div>
+</nav>
+
+<main>
+
+<!-- STARTSIDA -->
+<section id="homePage">
+  <header class="hero">
+    <div>
+      <div class="eyebrow">✦ FONDLR SOFTWARE DEVELOPMENT</div>
+      <h1>Ideas into<br><span class="gradient">digital reality.</span></h1>
+      <p>
+        Vi bygger moderna webbplatser, webbappar och digitala lösningar.
+        Välj ett paket eller berätta om din egen idé så tar vi fram ett upplägg.
+      </p>
+      <div class="hero-actions">
+        <a href="#services" class="btn">Utforska tjänster ↗</a>
+        <button class="btn btn-outline" data-login>Skapa konto</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="catalog container" id="services">
+    <div class="catalog-top">
+      <div>
+        <div class="section-label">OUR SERVICES</div>
+        <h2 class="section-title">Vad vill du bygga?</h2>
+        <p class="section-description">Tydliga paket för dig som vill komma igång digitalt.</p>
+      </div>
+      <input class="search" id="search" type="search" placeholder="Sök tjänst..." aria-label="Sök tjänster">
+    </div>
+
+    <div class="categories" id="categories">
+      <button class="category active" data-category="Alla">Alla</button>
+      <button class="category" data-category="Webbplatser">Webbplatser</button>
+      <button class="category" data-category="Webbappar">Webbappar</button>
+      <button class="category" data-category="Design">Design</button>
+      <button class="category" data-category="Support">Support</button>
+    </div>
+
+    <div class="products" id="products"></div>
+  </section>
+
+  <section class="section process" id="process">
+    <div class="container">
+      <div class="section-label">HOW IT WORKS</div>
+      <h2 class="section-title">Från idé till färdig produkt.</h2>
+      <p class="section-description">En enkel process där vi börjar med att förstå vad du behöver.</p>
+      <div class="process-grid">
+        <article class="process-card">
+          <div class="process-number">01</div>
+          <h3>Välj en tjänst</h3>
+          <p>Hitta paketet som passar ditt projekt eller välj en egen lösning.</p>
+        </article>
+        <article class="process-card">
+          <div class="process-number">02</div>
+          <h3>Beskriv din idé</h3>
+          <p>Berätta vad du vill bygga och vilka funktioner du behöver.</p>
+        </article>
+        <article class="process-card">
+          <div class="process-number">03</div>
+          <h3>Få ett förslag</h3>
+          <p>Gå igenom omfattning, tidsplan och slutligt pris innan något bestäms.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta">
+    <div class="section-label">HAVE AN IDEA?</div>
+    <h2>Let's build something <span class="gradient">great.</span></h2>
+    <p>Har du en egen idé? Beskriv den så kan vi diskutera en lösning.</p>
+    <button class="btn" id="customProjectButton">Starta ett eget projekt ↗</button>
+  </section>
+
+  <footer>
+    <strong>FONDLR.</strong>
+    <span>© <span id="year"></span> FONDLR. Alla rättigheter förbehållna.</span>
+    <span>THINK BEYOND.</span>
+  </footer>
+</section>
+
+<!-- AUTENTISERING -->
+<section class="auth-area hidden" id="authPage">
+  <div class="auth-card">
+    <div class="auth-logo">FOND<span>LR.</span></div>
+
+    <div id="loginView">
+      <h2>Välkommen tillbaka.</h2>
+      <p class="subtitle">Logga in på ditt FONDLR-konto.</p>
+      <form id="loginForm">
+        <div class="field"><label for="loginEmail">E-postadress</label><input id="loginEmail" type="email" autocomplete="email" required></div>
+        <div class="field"><label for="loginPassword">Lösenord</label><input id="loginPassword" type="password" autocomplete="current-password" required></div>
+        <button class="btn btn-full" id="loginSubmit">Logga in ↗</button>
+      </form>
+      <div class="auth-links">
+        <button class="text-link" id="forgotLink">Glömt lösenord?</button>
+        <button class="text-link" id="signupLink">Skapa konto</button>
+      </div>
+    </div>
+
+    <div id="signupView" class="hidden">
+      <h2>Skapa konto.</h2>
+      <p class="subtitle">Registrera dig för att kunna skicka projektförfrågningar.</p>
+      <form id="signupForm">
+        <div class="field"><label for="signupName">Namn</label><input id="signupName" maxlength="80" autocomplete="name" required></div>
+        <div class="field"><label for="signupEmail">E-postadress</label><input id="signupEmail" type="email" autocomplete="email" required></div>
+        <div class="field"><label for="signupPassword">Lösenord</label><input id="signupPassword" type="password" minlength="8" autocomplete="new-password" required></div>
+        <button class="btn btn-full" id="signupSubmit">Skapa konto ↗</button>
+      </form>
+      <div class="auth-links"><button class="text-link" id="backToLogin1">Tillbaka till inloggning</button></div>
+    </div>
+
+    <div id="forgotView" class="hidden">
+      <h2>Återställ lösenord.</h2>
+      <p class="subtitle">Ange din e-postadress så skickar vi en återställningslänk.</p>
+      <form id="forgotForm">
+        <div class="field"><label for="forgotEmail">E-postadress</label><input id="forgotEmail" type="email" required></div>
+        <button class="btn btn-full" id="forgotSubmit">Skicka länk</button>
+      </form>
+      <div class="auth-links"><button class="text-link" id="backToLogin2">Tillbaka till inloggning</button></div>
+    </div>
+
+    <div id="resetView" class="hidden">
+      <h2>Nytt lösenord.</h2>
+      <p class="subtitle">Välj ett nytt lösenord för ditt konto.</p>
+      <form id="resetForm">
+        <div class="field"><label for="newPassword">Nytt lösenord</label><input id="newPassword" type="password" minlength="8" required></div>
+        <div class="field"><label for="confirmPassword">Bekräfta lösenord</label><input id="confirmPassword" type="password" minlength="8" required></div>
+        <button class="btn btn-full" id="resetSubmit">Spara lösenord</button>
+      </form>
+    </div>
+
+    <div class="message" id="authMessage" role="status" aria-live="polite"></div>
+    <button class="back-home" id="backHome">← Till startsidan</button>
+  </div>
+</section>
+
+<!-- DASHBOARD -->
+<section class="dashboard hidden" id="dashboardPage">
+  <div class="container">
+    <div class="dashboard-top">
+      <div>
+        <div class="section-label">YOUR FONDLR SPACE</div>
+        <h1 id="greeting">Välkommen!</h1>
+        <p>Hantera din profil och dina projektförfrågningar.</p>
+      </div>
+      <button class="btn btn-outline" id="logoutButton">Logga ut</button>
+    </div>
+
+    <div class="dashboard-grid">
+      <article class="dashboard-card profile-card">
+        <h3>Din profil</h3>
+        <div class="profile-row"><span>Namn</span><span id="profileName">-</span></div>
+        <div class="profile-row"><span>E-post</span><span id="profileEmail">-</span></div>
+        <div class="profile-row"><span>Medlem sedan</span><span id="profileCreated">-</span></div>
+        <div style="margin-top:18px">
+          <button class="btn btn-small" id="editProfileButton">Redigera namn</button>
+        </div>
+        <form id="profileForm" class="hidden" style="margin-top:18px">
+          <div class="field"><label for="editName">Nytt namn</label><input id="editName" maxlength="80" required></div>
+          <button class="btn btn-small" id="saveProfileButton">Spara</button>
+        </form>
+      </article>
+
+      <article class="dashboard-card profile-card">
+        <h3>Dina projektförfrågningar</h3>
+        <div id="orderHistory"><p style="color:var(--muted);font-size:12px">Laddar förfrågningar...</p></div>
+        <div style="margin-top:18px"><button class="btn btn-small" id="newProjectButton">Nytt projekt ↗</button></div>
+      </article>
+    </div>
+    <div class="message" id="dashboardMessage"></div>
+  </div>
+</section>
+
+<!-- BESTÄLLNING -->
+<section class="order-layout hidden" id="orderPage">
+  <div class="container">
+    <div class="order-box">
+      <div class="section-label">PROJECT REQUEST</div>
+      <h1 id="orderTitle">Berätta om ditt projekt.</h1>
+      <p>Beskriv vad du vill bygga. Vi kan därefter gå igenom omfattning, tidsplan och ett slutligt pris.</p>
+
+      <div class="summary">
+        <span id="selectedName">Eget projekt</span>
+        <strong id="selectedPrice">Prisförslag lämnas efter genomgång</strong>
+      </div>
+
+      <form id="orderForm">
+        <div class="field"><label for="customerName">Ditt namn</label><input id="customerName" maxlength="80" required></div>
+        <div class="field"><label for="customerEmail">E-postadress</label><input id="customerEmail" type="email" required></div>
+        <div class="field"><label for="projectDetails">Vad vill du bygga?</label><textarea id="projectDetails" maxlength="3000" placeholder="Beskriv webbplatsen, appen eller funktionerna du behöver..." required></textarea></div>
+        <div class="notice">
+          Detta skickar en projektförfrågan, inte en betalning eller ett bindande köp.
+          Vi behöver komma överens om omfattning och slutligt pris innan ett projekt startar.
+        </div>
+        <button class="btn btn-full" id="submitOrder">Skicka projektförfrågan ↗</button>
+      </form>
+      <div class="message" id="orderMessage" role="status"></div>
+      <button class="back-home" id="cancelOrder">← Tillbaka</button>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<script>
+(() => {
+"use strict";
+
+// SUPABASE
+const SUPABASE_URL = "https://hecwfefwepmlnzsgrqac.supabase.co";
+const SUPABASE_KEY = "sb_publishable_NI5EYV5gboRva3QvOkFAQA_xIP0w3dd";
+
+const $ = id => document.getElementById(id);
+const db = window.supabase?.createClient
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+      auth: {
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: true
+      }
+    })
+  : null;
+
+const pages = {
+  home: $("homePage"),
+  auth: $("authPage"),
+  dashboard: $("dashboardPage"),
+  order: $("orderPage")
+};
+
+const authViews = ["loginView","signupView","forgotView","resetView"];
+let currentUser = null;
+let selectedProduct = null;
+let recoveryMode = false;
+let lastPage = "home";
+
+const products = [
+  {
+    id:"landing",
+    name:"Starter Website",
+    category:"Webbplatser",
+    description:"En enkel och snygg landningssida för en idé, tjänst eller mindre verksamhet.",
+    price:2490,
+    icon:"✦",
+    label:"Från"
+  },
+  {
+    id:"business",
+    name:"Business Website",
+    category:"Webbplatser",
+    description:"En professionell webbplats med flera sidor, kontaktformulär och responsiv design.",
+    price:5490,
+    icon:"◈",
+    label:"Från"
+  },
+  {
+    id:"portfolio",
+    name:"Portfolio Website",
+    category:"Webbplatser",
+    description:"En personlig portfolio för att visa upp projekt, erfarenheter och arbete.",
+    price:2990,
+    icon:"▣",
+    label:"Från"
+  },
+  {
+    id:"webapp",
+    name:"Web App Starter",
+    category:"Webbappar",
+    description:"En enklare webbapplikation med användargränssnitt och grundläggande funktioner.",
+    price:7990,
+    icon:"⌘",
+    label:"Från"
+  },
+  {
+    id:"custom",
+    name:"Custom Software",
+    category:"Webbappar",
+    description:"En skräddarsydd digital lösning. Priset bestäms efter projektets omfattning.",
+    price:null,
+    icon:"◎",
+    label:"Offert"
+  },
+  {
+    id:"design",
+    name:"UI / UX Design",
+    category:"Design",
+    description:"Design av gränssnitt och användarflöden för en webbplats eller app.",
+    price:1990,
+    icon:"✧",
+    label:"Från"
+  },
+  {
+    id:"maintenance",
+    name:"Website Care",
+    category:"Support",
+    description:"Enklare uppdateringar och löpande underhåll av en befintlig webbplats.",
+    price:399,
+    icon:"↻",
+    label:"Från / månad"
+  },
+  {
+    id:"bugfix",
+    name:"Bug Fix Session",
+    category:"Support",
+    description:"Hjälp med att undersöka och åtgärda mindre problem i en webbplats.",
+    price:590,
+    icon:"⌕",
+    label:"Från"
+  }
+];
+
+function formatPrice(price) {
+  return new Intl.NumberFormat("sv-SE").format(price) + " kr";
+}
+
+function showPage(name) {
+  Object.entries(pages).forEach(([key,element]) => {
+    element.classList.toggle("hidden", key !== name);
+  });
+  $("mainNav").classList.toggle("hidden", name !== "home");
+  $("loginButtonTop").classList.toggle("hidden", name !== "home" && name !== "dashboard");
+  $("dashboardButton").classList.toggle("hidden", name !== "home" || !currentUser);
+  window.scrollTo({top:0,behavior:"instant"});
+}
+
+function message(element,text,type="success") {
+  element.textContent = text;
+  element.className = "message " + type;
+}
+function clearMessage(element) {
+  element.textContent = "";
+  element.className = "message";
+}
+function showAuth(view="loginView") {
+  authViews.forEach(id => $(id).classList.toggle("hidden",id !== view));
+  clearMessage($("authMessage"));
+  lastPage = "auth";
+  showPage("auth");
+}
+function showHome() {
+  recoveryMode = false;
+  showPage("home");
+}
+function showDashboard(user) {
+  currentUser = user;
+  const name = user.user_metadata?.full_name?.trim() || "Medlem";
+  $("greeting").textContent = "Välkommen, " + name + "!";
+  $("profileName").textContent = name;
+  $("profileEmail").textContent = user.email || "-";
+  $("profileCreated").textContent = user.created_at
+    ? new Date(user.created_at).toLocaleDateString("sv-SE")
+    : "-";
+  $("editName").value = name;
+  $("profileForm").classList.add("hidden");
+  clearMessage($("dashboardMessage"));
+  showPage("dashboard");
+  loadOrders();
+}
+function showOrder(product) {
+  if (!currentUser) {
+    lastPage = "order";
+    showAuth("loginView");
+    message($("authMessage"),"Logga in eller skapa ett konto för att skicka en projektförfrågan.");
+    return;
+  }
+  selectedProduct = product || null;
+  $("selectedName").textContent = product ? product.name : "Eget projekt";
+  $("selectedPrice").textContent = product
+    ? (product.price ? product.label + " " + formatPrice(product.price) : "Offert")
+    : "Prisförslag lämnas efter genomgång";
+  $("orderTitle").textContent = product ? "Beställ " + product.name + "." : "Berätta om ditt projekt.";
+  $("customerName").value = currentUser.user_metadata?.full_name || "";
+  $("customerEmail").value = currentUser.email || "";
+  $("projectDetails").value = "";
+  clearMessage($("orderMessage"));
+  lastPage = "order";
+  showPage("order");
+}
+
+// PRODUCT RENDERING
+let activeCategory = "Alla";
+
+function renderProducts() {
+  const search = $("search").value.trim().toLowerCase();
+  const filtered = products.filter(product => {
+    const categoryMatch = activeCategory === "Alla" || product.category === activeCategory;
+    const searchMatch = (product.name + " " + product.description + " " + product.category)
+      .toLowerCase().includes(search);
+    return categoryMatch && searchMatch;
+  });
+
+  $("products").replaceChildren();
+
+  if (!filtered.length) {
+    const empty = document.createElement("div");
+    empty.className = "empty";
+    empty.textContent = "Inga tjänster hittades.";
+    $("products").append(empty);
+    return;
+  }
+
+  filtered.forEach(product => {
+    const card = document.createElement("article");
+    card.className = "product";
+
+    const image = document.createElement("div");
+    image.className = "product-image";
+    image.textContent = product.icon;
+
+    const info = document.createElement("div");
+    info.className = "product-info";
+
+    const category = document.createElement("div");
+    category.className = "product-category";
+    category.textContent = product.category;
+
+    const title = document.createElement("h3");
+    title.textContent = product.name;
+
+    const description = document.createElement("p");
+    description.className = "product-description";
+    description.textContent = product.description;
+
+    const bottom = document.createElement("div");
+    bottom.className = "product-bottom";
+
+    const price = document.createElement("div");
+    price.className = "price";
+    price.textContent = product.price ? formatPrice(product.price) : "Offert";
+    const small = document.createElement("small");
+    small.textContent = product.price ? product.label : "Anpassat pris";
+    price.append(small);
+
+    const buy = document.createElement("button");
+    buy.className = "btn buy";
+    buy.textContent = "Välj tjänst ↗";
+    buy.addEventListener("click",() => showOrder(product));
+
+    bottom.append(price,buy);
+    info.append(category,title,description,bottom);
+    card.append(image,info);
+    $("products").append(card);
+  });
+}
+
+document.querySelectorAll(".category").forEach(button => {
+  button.addEventListener("click",() => {
+    activeCategory = button.dataset.category;
+    document.querySelectorAll(".category").forEach(item =>
+      item.classList.toggle("active",item === button)
+    );
+    renderProducts();
+  });
+});
+$("search").addEventListener("input",renderProducts);
+
+// AUTH HELPERS
+async function withButton(id,loadingText,callback) {
+  const button = $(id);
+  const old = button.textContent;
+  button.disabled = true;
+  button.textContent = loadingText;
+  try { return await callback(); }
+  finally { button.disabled = false; button.textContent = old; }
+}
+function redirectUrl() {
+  if (location.protocol === "file:") {
+    throw new Error("Öppna sidan via en webbserver eller publicera den först.");
+  }
+  return location.origin + location.pathname;
+}
+
+// LOGIN
+$("loginForm").addEventListener("submit",async event => {
+  event.preventDefault();
+  clearMessage($("authMessage"));
+  try {
+    await withButton("loginSubmit","Loggar in...",async () => {
+      const {error} = await db.auth.signInWithPassword({
+        email:$("loginEmail").value.trim(),
+        password:$("loginPassword").value
+      });
+      if (error) throw error;
+    });
+  } catch(error) { message($("authMessage"),error.message,"error"); }
+});
+
+// SIGNUP
+$("signupForm").addEventListener("submit",async event => {
+  event.preventDefault();
+  clearMessage($("authMessage"));
+  const name = $("signupName").value.trim();
+  if (name.length < 2) {
+    message($("authMessage"),"Ange ett namn med minst två tecken.","error");
+    return;
+  }
+  try {
+    await withButton("signupSubmit","Skapar konto...",async () => {
+      const {data,error} = await db.auth.signUp({
+        email:$("signupEmail").value.trim(),
+        password:$("signupPassword").value,
+        options:{
+          data:{full_name:name},
+          emailRedirectTo:redirectUrl()
+        }
+      });
+      if (error) throw error;
+      if (!data.session) {
+        message($("authMessage"),"Kontot har skapats. Kontrollera din e-post för att bekräfta adressen.");
+      }
+    });
+  } catch(error) { message($("authMessage"),error.message,"error"); }
+});
+
+// FORGOT PASSWORD
+$("forgotForm").addEventListener("submit",async event => {
+  event.preventDefault();
+  try {
+    await withButton("forgotSubmit","Skickar...",async () => {
+      const {error} = await db.auth.resetPasswordForEmail(
+        $("forgotEmail").value.trim(),
+        {redirectTo:redirectUrl()}
+      );
+      if (error) throw error;
+      message($("authMessage"),"Om adressen är registrerad skickas ett återställningsmejl.");
+    });
+  } catch(error) { message($("authMessage"),error.message,"error"); }
+});
+
+// RESET PASSWORD
+$("resetForm").addEventListener("submit",async event => {
+  event.preventDefault();
+  const password = $("newPassword").value;
+  if (password !== $("confirmPassword").value) {
+    message($("authMessage"),"Lösenorden matchar inte.","error");
+    return;
+  }
+  try {
+    await withButton("resetSubmit","Sparar...",async () => {
+      const {data,error} = await db.auth.updateUser({password});
+      if (error) throw error;
+      recoveryMode = false;
+      history.replaceState({},document.title,location.pathname);
+      showDashboard(data.user);
+      message($("dashboardMessage"),"Ditt lösenord har uppdaterats.");
+    });
+  } catch(error) { message($("authMessage"),error.message,"error"); }
+});
+
+// PROFILE
+$("editProfileButton").addEventListener("click",() => {
+  $("profileForm").classList.toggle("hidden");
+});
+$("profileForm").addEventListener("submit",async event => {
+  event.preventDefault();
+  const name = $("editName").value.trim();
+  if (name.length < 2) {
+    message($("dashboardMessage"),"Ange minst två tecken.","error");
+    return;
+  }
+  try {
+    await withButton("saveProfileButton","Sparar...",async () => {
+      const {data,error} = await db.auth.updateUser({data:{full_name:name}});
+      if (error) throw error;
+      showDashboard(data.user);
+      message($("dashboardMessage"),"Profilen har uppdaterats.");
+    });
+  } catch(error) { message($("dashboardMessage"),error.message,"error"); }
+});
+
+// ORDERS: saved in Supabase table
+$("orderForm").addEventListener("submit",async event => {
+  event.preventDefault();
+  if (!currentUser) {
+    showAuth("loginView");
+    return;
+  }
+
+  const details = $("projectDetails").value.trim();
+  if (details.length < 10) {
+    message($("orderMessage"),"Beskriv projektet med minst 10 tecken.","error");
+    return;
+  }
+
+  const order = {
+    user_id:currentUser.id,
+    customer_name:$("customerName").value.trim(),
+    customer_email:$("customerEmail").value.trim(),
+    product_id:selectedProduct?.id || "custom-project",
+    product_name:selectedProduct?.name || "Eget projekt",
+    price:selectedProduct?.price ?? null,
+    details,
+    status:"new"
+  };
+
+  try {
+    await withButton("submitOrder","Skickar förfrågan...",async () => {
+      const {error} = await db.from("orders").insert(order);
+      if (error) throw error;
+      $("orderForm").reset();
+      message($("orderMessage"),"Din projektförfrågan har skickats!");
+      selectedProduct = null;
+    });
+  } catch(error) {
+    message($("orderMessage"),"Kunde inte spara förfrågan. Kontrollera att orders-tabellen och dess RLS-regler är skapade. "+error.message,"error");
+  }
+});
+
+// ORDER HISTORY
+async function loadOrders() {
+  if (!currentUser) return;
+  $("orderHistory").textContent = "Laddar förfrågningar...";
+  const {data,error} = await db.from("orders")
+    .select("id,product_name,price,status,created_at")
+    .eq("user_id",currentUser.id)
+    .order("created_at",{ascending:false});
+
+  $("orderHistory").replaceChildren();
+
+  if (error) {
+    const p = document.createElement("p");
+    p.style.color = "var(--muted)";
+    p.style.fontSize = "11px";
+    p.textContent = "Kunde inte hämta orderhistoriken. Kontrollera tabellen och RLS-inställningarna.";
+    $("orderHistory").append(p);
+    return;
+  }
+  if (!data?.length) {
+    const p = document.createElement("p");
+    p.style.color = "var(--muted)";
+    p.style.fontSize = "11px";
+    p.textContent = "Du har inga projektförfrågningar ännu.";
+    $("orderHistory").append(p);
+    return;
+  }
+
+  data.forEach(order => {
+    const item = document.createElement("div");
+    item.className = "order-item";
+    const title = document.createElement("strong");
+    title.textContent = order.product_name;
+    const p = document.createElement("p");
+    const date = new Date(order.created_at).toLocaleDateString("sv-SE");
+    const price = order.price ? formatPrice(order.price) : "Offert";
+    p.textContent = date + " · " + price + " · Status: " + order.status;
+    p.className = "status";
+    item.append(title,p);
+    $("orderHistory").append(item);
+  });
+}
+
+// NAVIGATION
+$("loginButtonTop").addEventListener("click",() => showAuth("loginView"));
+$("dashboardButton").addEventListener("click",() => currentUser && showDashboard(currentUser));
+document.querySelectorAll("[data-login]").forEach(button =>
+  button.addEventListener("click",() => showAuth("signupView"))
+);
+$("homeButton").addEventListener("click",() => {
+  if (currentUser) showDashboard(currentUser);
+  else showHome();
+});
+$("customProjectButton").addEventListener("click",() => showOrder(null));
+$("newProjectButton").addEventListener("click",() => showOrder(null));
+$("cancelOrder").addEventListener("click",() => {
+  if (currentUser) showDashboard(currentUser);
+  else showHome();
+});
+$("backHome").addEventListener("click",() => {
+  if (currentUser && !recoveryMode) showDashboard(currentUser);
+  else showHome();
+});
+$("signupLink").addEventListener("click",() => showAuth("signupView"));
+$("forgotLink").addEventListener("click",() => showAuth("forgotView"));
+$("backToLogin1").addEventListener("click",() => showAuth("loginView"));
+$("backToLogin2").addEventListener("click",() => showAuth("loginView"));
+
+$("logoutButton").addEventListener("click",async () => {
+  try {
+    const {error} = await db.auth.signOut();
+    if (error) throw error;
+  } catch(error) {
+    message($("dashboardMessage"),error.message,"error");
+  }
+});
+
+// AUTH STATE
+if (db) {
+  db.auth.onAuthStateChange((event,session) => {
+    if (event === "PASSWORD_RECOVERY") {
+      recoveryMode = true;
+      showAuth("resetView");
+      message($("authMessage"),"Ange ditt nya lösenord.");
+      return;
+    }
+    if (event === "SIGNED_OUT") {
+      currentUser = null;
+      recoveryMode = false;
+      showHome();
+      return;
+    }
+    if (recoveryMode) return;
+    if (session?.user) showDashboard(session.user);
+    else if (event === "INITIAL_SESSION") {
+      currentUser = null;
+      showHome();
+    }
+  });
+} else {
+  showAuth("loginView");
+  message($("authMessage"),"Supabase kunde inte laddas. Kontrollera internetanslutningen.","error");
+}
+
+$("year").textContent = new Date().getFullYear();
+renderProducts();
+
+})();
+</script>
+</body>
+</html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080910">
+<meta name="description" content="FONDLR – Software Development. Webbplatser, webbshoppar och digitala lösningar.">
+<title>FONDLR — Software Development</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{color-scheme:dark;--bg:#080910;--panel:#121426;--purple:#987aff;--blue:#648cff;--text:#fff;--muted:#999bb0;--border:#ffffff17}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{min-height:100vh;background:var(--bg);color:var(--text);font-family:Inter,sans-serif;overflow-x:hidden}
+button,input,textarea{font:inherit}button,a{-webkit-tap-highlight-color:transparent}button{cursor:pointer}a{color:inherit;text-decoration:none}
+.hidden{display:none!important}.container{width:min(1120px,92%);margin:auto}
+nav{min-height:76px;padding:0 6%;display:flex;align-items:center;justify-content:space-between;gap:20px;position:sticky;top:0;z-index:20;background:#080910ed;backdrop-filter:blur(18px);border-bottom:1px solid var(--border)}
+.logo{border:0;background:none;color:white;font-size:25px;font-weight:900;letter-spacing:-2px}.logo span,.auth-logo span{color:var(--purple)}
+.nav-links,.nav-actions{display:flex;align-items:center;gap:22px}.nav-links a{font-size:12px;color:var(--muted)}.nav-links a:hover{color:white}
+.btn{min-height:44px;padding:0 20px;border:1px solid transparent;border-radius:30px;background:linear-gradient(110deg,var(--purple),var(--blue));color:white;font-size:12px;font-weight:700;transition:.2s}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.1)}.btn:disabled{opacity:.5;cursor:wait;transform:none}
+.btn-outline{background:transparent;border-color:var(--border)}.btn-white{background:white;color:#080910}.btn-small{min-height:37px;padding:0 15px}.btn-full{width:100%;border-radius:11px}
+.hero{min-height:570px;padding:100px 20px;display:grid;place-items:center;text-align:center;position:relative;overflow:hidden;isolation:isolate}
+.hero:before{content:"";position:absolute;z-index:-1;width:500px;height:400px;left:50%;top:-200px;transform:translateX(-50%);background:#754aff;filter:blur(140px);opacity:.23}
+.eyebrow{display:inline-block;padding:9px 16px;margin-bottom:25px;border:1px solid #987aff55;border-radius:30px;color:#c6b7ff;background:#987aff12;font-size:10px;font-weight:700;letter-spacing:2px}
+h1{font-size:clamp(48px,9vw,92px);line-height:.98;letter-spacing:-.08em;font-weight:900}
+.gradient{background:linear-gradient(100deg,#b69aff,#648cff);color:transparent;background-clip:text;-webkit-background-clip:text}
+.hero p{max-width:570px;margin:25px auto 0;color:var(--muted);font-size:14px;line-height:1.9}
+.hero-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin-top:30px}
+.section{padding:85px 0}.section-label{color:var(--purple);font-size:10px;font-weight:800;letter-spacing:3px}
+.section-title{margin-top:15px;font-size:clamp(32px,5vw,48px);letter-spacing:-.06em}
+.section-description{max-width:570px;margin-top:15px;color:var(--muted);font-size:13px;line-height:1.9}
+.catalog{padding:65px 0 100px}.catalog-top{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;margin-bottom:30px}
+.catalog-top h2{font-size:28px;letter-spacing:-1px}
+.search{width:min(300px,100%);height:44px;padding:0 16px;border:1px solid var(--border);border-radius:30px;background:var(--panel);color:white;outline:none}
+.search:focus{border-color:var(--purple)}
+.categories{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:28px}
+.category{padding:10px 16px;border:1px solid var(--border);border-radius:30px;background:transparent;color:var(--muted);font-size:11px}
+.category.active,.category:hover{background:#987aff20;color:white;border-color:#987aff80}
+.products{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.product{overflow:hidden;border:1px solid var(--border);border-radius:18px;background:linear-gradient(145deg,#17182b,#0d0e18);transition:.25s}
+.product:hover{transform:translateY(-5px);border-color:#987aff80}
+.product-image{height:145px;display:grid;place-items:center;font-size:52px;background:radial-gradient(circle,#7656d844,transparent 70%),#17172a}
+.product-info{padding:22px}.product-category{color:#b29aff;font-size:9px;letter-spacing:2px;text-transform:uppercase}
+.product h3{margin:11px 0;font-size:17px}.product-description{min-height:62px;color:var(--muted);font-size:12px;line-height:1.8}
+.product-bottom{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:20px}
+.price{font-size:20px;font-weight:800}.price small{display:block;margin-top:3px;color:var(--muted);font-size:9px;font-weight:400}
+.buy{min-height:37px;padding:0 14px;font-size:10px}.empty{grid-column:1/-1;padding:45px;text-align:center;color:var(--muted);border:1px solid var(--border);border-radius:15px}
+.process{background:#0d0e19}.process-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:35px}
+.process-card{padding:27px;border:1px solid var(--border);border-radius:17px;background:#ffffff04}
+.process-number{color:#b29aff;font-size:25px;font-weight:900}.process-card h3{margin:15px 0 9px;font-size:15px}
+.process-card p{color:var(--muted);font-size:12px;line-height:1.8}
+.cta{text-align:center;padding:100px 20px;background:radial-gradient(ellipse at center,#49307835,transparent 70%)}
+.cta h2{margin:18px 0;font-size:clamp(34px,6vw,58px);letter-spacing:-.06em}.cta p{margin-bottom:25px;color:var(--muted);font-size:13px}
+footer{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap;padding:28px 6%;border-top:1px solid var(--border);color:var(--muted);font-size:10px}
+footer strong{color:white;font-size:17px}
+.auth-area{min-height:calc(100vh - 76px);display:grid;place-items:center;padding:55px 18px;background:radial-gradient(circle at 15% 20%,#39276a65,transparent 40%),radial-gradient(circle at 85% 80%,#153b7450,transparent 40%)}
+.auth-card{width:min(100%,440px);padding:35px;border:1px solid var(--border);border-radius:23px;background:#111325f2;box-shadow:0 30px 100px #0008}
+.auth-logo{margin-bottom:28px;font-size:22px;font-weight:900;letter-spacing:-1px}.auth-card h2{font-size:27px;letter-spacing:-1px}
+.subtitle{margin:10px 0 25px;color:var(--muted);font-size:12px;line-height:1.8}
+.field{margin-bottom:17px}.field label{display:block;margin-bottom:8px;font-size:11px;font-weight:600}
+.field input,.field textarea{width:100%;padding:13px 14px;border:1px solid #34364c;border-radius:10px;background:#0c0e1b;color:white;outline:none;font-size:13px}
+.field input{height:47px}.field textarea{min-height:115px;resize:vertical;line-height:1.6}
+.field input:focus,.field textarea:focus{border-color:var(--purple)}
+.auth-links{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:20px}
+.text-link{border:0;background:none;color:#b29aff;font-size:11px}.text-link:hover{color:white}
+.back-home{display:block;margin-top:25px;text-align:center;color:var(--muted);font-size:11px;border:0;background:none;width:100%}
+.message{display:none;margin-top:16px;padding:12px;border-radius:10px;font-size:11px;line-height:1.7;overflow-wrap:anywhere}
+.message.success{display:block;background:#42d6a012;border:1px solid #42d6a045;color:#a4f3d0}
+.message.error{display:block;background:#ff777f12;border:1px solid #ff777f45;color:#ffaaaa}
+.dashboard{min-height:80vh;padding:60px 0 100px}
+.dashboard-top{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:30px}
+.dashboard-top h1{font-size:35px;margin:12px 0}.dashboard-top p{color:var(--muted);font-size:12px}
+.dashboard-grid{display:grid;grid-template-columns:1fr 1fr;gap:17px}
+.dashboard-card{padding:25px;border:1px solid var(--border);border-radius:17px;background:linear-gradient(145deg,#16172a,#0e0f1a)}
+.dashboard-card h3{margin-bottom:15px;font-size:16px}
+.profile-row{display:flex;justify-content:space-between;gap:15px;padding:12px 0;border-bottom:1px solid var(--border);font-size:11px}
+.profile-row span:first-child{color:var(--muted)}.profile-row span:last-child{text-align:right;overflow-wrap:anywhere}
+.profile-card{grid-column:1/-1}.order-item{padding:14px 0;border-bottom:1px solid var(--border)}.order-item:last-child{border:0}
+.order-item strong{font-size:12px}.order-item p{margin-top:5px;color:var(--muted);font-size:10px;line-height:1.7}.status{color:#b29aff}
+.order-layout{min-height:calc(100vh - 76px);padding:55px 0 90px}
+.order-box{width:min(100%,680px);margin:auto;padding:30px;border:1px solid var(--border);border-radius:22px;background:var(--panel)}
+.order-box h1{font-size:32px;letter-spacing:-.05em}.order-box>p{margin:12px 0 25px;color:var(--muted);font-size:12px;line-height:1.8}
+.summary{display:flex;justify-content:space-between;gap:15px;padding:17px;margin-bottom:22px;border-radius:12px;background:#ffffff08;font-size:12px}
+.notice{padding:13px;margin:15px 0;border:1px solid #987aff55;border-radius:10px;background:#987aff12;color:#c7b9ff;font-size:10px;line-height:1.7}
+@media(max-width:850px){.products{grid-template-columns:repeat(2,1fr)}.process-grid{grid-template-columns:1fr}}
+@media(max-width:600px){nav{padding:0 4%;min-height:68px}.nav-links{display:none}.products{grid-template-columns:1fr}.hero{min-height:510px;padding:80px 17px}.hero p{font-size:12px}.section{padding:65px 0}.dashboard-grid{grid-template-columns:1fr}.profile-card{grid-column:auto}.auth-card,.order-box{padding:25px 20px}footer{flex-direction:column}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<nav>
+  <button class="logo" id="homeButton">FOND<span>LR.</span></button>
+  <div class="nav-links" id="mainNav">
+    <a href="#services">Tjänster</a><a href="#process">Så fungerar det</a>
+  </div>
+  <div class="nav-actions">
+    <button class="btn btn-outline btn-small hidden" id="dashboardButton">Mitt konto</button>
+    <button class="btn btn-white btn-small" id="loginButtonTop">Logga in</button>
+  </div>
+</nav>
+
+<main>
+<section id="homePage">
+  <header class="hero">
+    <div>
+      <div class="eyebrow">✦ FONDLR SOFTWARE DEVELOPMENT</div>
+      <h1>Ideas into<br><span class="gradient">digital reality.</span></h1>
+      <p>Vi bygger moderna webbplatser, webbshoppar, webbappar och digitala lösningar. Välj ett paket eller berätta om din egen idé.</p>
+      <div class="hero-actions">
+        <a href="#services" class="btn">Utforska tjänster ↗</a>
+        <button class="btn btn-outline" data-login>Skapa konto</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="catalog container" id="services">
+    <div class="catalog-top">
+      <div>
+        <div class="section-label">OUR SERVICES</div>
+        <h2 class="section-title">Vad vill du bygga?</h2>
+        <p class="section-description">Tydliga startpriser för dig som vill komma igång digitalt. Slutpriset beror på projektets omfattning.</p>
+      </div>
+      <input class="search" id="search" type="search" placeholder="Sök tjänst..." aria-label="Sök tjänster">
+    </div>
+    <div class="categories" id="categories">
+      <button class="category active" data-category="Alla">Alla</button>
+      <button class="category" data-category="Webbplatser">Webbplatser</button>
+      <button class="category" data-category="Webbshoppar">Webbshoppar</button>
+      <button class="category" data-category="Webbappar">Webbappar</button>
+      <button class="category" data-category="Design">Design</button>
+      <button class="category" data-category="Support">Support</button>
+    </div>
+    <div class="products" id="products"></div>
+  </section>
+
+  <section class="section process" id="process">
+    <div class="container">
+      <div class="section-label">HOW IT WORKS</div>
+      <h2 class="section-title">Från idé till färdig produkt.</h2>
+      <p class="section-description">En enkel process där vi börjar med att förstå vad du behöver.</p>
+      <div class="process-grid">
+        <article class="process-card"><div class="process-number">01</div><h3>Välj en tjänst</h3><p>Hitta paketet som passar ditt projekt eller välj en egen lösning.</p></article>
+        <article class="process-card"><div class="process-number">02</div><h3>Beskriv din idé</h3><p>Berätta vad du vill bygga och vilka funktioner du behöver.</p></article>
+        <article class="process-card"><div class="process-number">03</div><h3>Få ett förslag</h3><p>Gå igenom omfattning, tidsplan och slutligt pris innan något bestäms.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta">
+    <div class="section-label">HAVE AN IDEA?</div>
+    <h2>Let's build something <span class="gradient">great.</span></h2>
+    <p>Har du en egen idé? Beskriv den så kan vi diskutera en lösning.</p>
+    <button class="btn" id="customProjectButton">Starta ett eget projekt ↗</button>
+  </section>
+  <footer><strong>FONDLR.</strong><span>© <span id="year"></span> FONDLR. Alla rättigheter förbehållna.</span><span>THINK BEYOND.</span></footer>
+</section>
+
+<section class="auth-area hidden" id="authPage">
+  <div class="auth-card">
+    <div class="auth-logo">FOND<span>LR.</span></div>
+    <div id="loginView">
+      <h2>Välkommen tillbaka.</h2><p class="subtitle">Logga in på ditt FONDLR-konto.</p>
+      <form id="loginForm">
+        <div class="field"><label for="loginEmail">E-postadress</label><input id="loginEmail" type="email" autocomplete="email" required></div>
+        <div class="field"><label for="loginPassword">Lösenord</label><input id="loginPassword" type="password" autocomplete="current-password" required></div>
+        <button class="btn btn-full" id="loginSubmit">Logga in ↗</button>
+      </form>
+      <div class="auth-links"><button class="text-link" id="forgotLink">Glömt lösenord?</button><button class="text-link" id="signupLink">Skapa konto</button></div>
+    </div>
+    <div id="signupView" class="hidden">
+      <h2>Skapa konto.</h2><p class="subtitle">Registrera dig för att kunna skicka projektförfrågningar.</p>
+      <form id="signupForm">
+        <div class="field"><label for="signupName">Namn</label><input id="signupName" maxlength="80" autocomplete="name" required></div>
+        <div class="field"><label for="signupEmail">E-postadress</label><input id="signupEmail" type="email" autocomplete="email" required></div>
+        <div class="field"><label for="signupPassword">Lösenord</label><input id="signupPassword" type="password" minlength="8" autocomplete="new-password" required></div>
+        <button class="btn btn-full" id="signupSubmit">Skapa konto ↗</button>
+      </form>
+      <div class="auth-links"><button class="text-link" id="backToLogin1">Tillbaka till inloggning</button></div>
+    </div>
+    <div id="forgotView" class="hidden">
+      <h2>Återställ lösenord.</h2><p class="subtitle">Ange din e-postadress så skickar vi en återställningslänk.</p>
+      <form id="forgotForm">
+        <div class="field"><label for="forgotEmail">E-postadress</label><input id="forgotEmail" type="email" required></div>
+        <button class="btn btn-full" id="forgotSubmit">Skicka länk</button>
+      </form>
+      <div class="auth-links"><button class="text-link" id="backToLogin2">Tillbaka till inloggning</button></div>
+    </div>
+    <div id="resetView" class="hidden">
+      <h2>Nytt lösenord.</h2><p class="subtitle">Välj ett nytt lösenord för ditt konto.</p>
+      <form id="resetForm">
+        <div class="field"><label for="newPassword">Nytt lösenord</label><input id="newPassword" type="password" minlength="8" required></div>
+        <div class="field"><label for="confirmPassword">Bekräfta lösenord</label><input id="confirmPassword" type="password" minlength="8" required></div>
+        <button class="btn btn-full" id="resetSubmit">Spara lösenord</button>
+      </form>
+    </div>
+    <div class="message" id="authMessage" role="status" aria-live="polite"></div>
+    <button class="back-home" id="backHome">← Till startsidan</button>
+  </div>
+</section>
+
+<section class="dashboard hidden" id="dashboardPage">
+  <div class="container">
+    <div class="dashboard-top">
+      <div><div class="section-label">YOUR FONDLR SPACE</div><h1 id="greeting">Välkommen!</h1><p>Hantera din profil och dina projektförfrågningar.</p></div>
+      <button class="btn btn-outline" id="logoutButton">Logga ut</button>
+    </div>
+    <div class="dashboard-grid">
+      <article class="dashboard-card profile-card">
+        <h3>Din profil</h3>
+        <div class="profile-row"><span>Namn</span><span id="profileName">-</span></div>
+        <div class="profile-row"><span>E-post</span><span id="profileEmail">-</span></div>
+        <div class="profile-row"><span>Medlem sedan</span><span id="profileCreated">-</span></div>
+        <div style="margin-top:18px"><button class="btn btn-small" id="editProfileButton">Redigera namn</button></div>
+        <form id="profileForm" class="hidden" style="margin-top:18px">
+          <div class="field"><label for="editName">Nytt namn</label><input id="editName" maxlength="80" required></div>
+          <button class="btn btn-small" id="saveProfileButton">Spara</button>
+        </form>
+      </article>
+      <article class="dashboard-card profile-card">
+        <h3>Dina projektförfrågningar</h3>
+        <div id="orderHistory"><p style="color:var(--muted);font-size:12px">Laddar förfrågningar...</p></div>
+        <div style="margin-top:18px"><button class="btn btn-small" id="newProjectButton">Nytt projekt ↗</button></div>
+      </article>
+    </div>
+    <div class="message" id="dashboardMessage"></div>
+  </div>
+</section>
+
+<section class="order-layout hidden" id="orderPage">
+  <div class="container">
+    <div class="order-box">
+      <div class="section-label">PROJECT REQUEST</div>
+      <h1 id="orderTitle">Berätta om ditt projekt.</h1>
+      <p>Beskriv vad du vill bygga. Vi går därefter igenom omfattning, tidsplan och slutligt pris.</p>
+      <div class="summary"><span id="selectedName">Eget projekt</span><strong id="selectedPrice">Prisförslag lämnas efter genomgång</strong></div>
+      <form id="orderForm">
+        <div class="field"><label for="customerName">Ditt namn</label><input id="customerName" maxlength="80" required></div>
+        <div class="field"><label for="customerEmail">E-postadress</label><input id="customerEmail" type="email" required></div>
+        <div class="field"><label for="projectDetails">Vad vill du bygga?</label><textarea id="projectDetails" maxlength="3000" placeholder="Beskriv webbplatsen, appen eller funktionerna du behöver..." required></textarea></div>
+        <div class="notice">Detta skickar en projektförfrågan, inte en betalning eller ett bindande köp. Vi behöver komma överens om omfattning och slutligt pris innan ett projekt startar. Om du är under 18 år behöver en vårdnadshavare hjälpa till med eventuella avtal och betalningar.</div>
+        <button class="btn btn-full" id="submitOrder">Skicka projektförfrågan ↗</button>
+      </form>
+      <div class="message" id="orderMessage" role="status"></div>
+      <button class="back-home" id="cancelOrder">← Tillbaka</button>
+    </div>
+  </div>
+</section>
+</main>
+
+<script>
+(() => {
+"use strict";
+
+// Använd endast Supabase publishable/anon key här. Lägg aldrig in service_role-nyckeln.
+const SUPABASE_URL = "https://hecwfefwepmlnzsgrqac.supabase.co";
+const SUPABASE_KEY = "sb_publishable_NI5EYV5gboRva3QvOkFAQA_xIP0w3dd";
+
+const $ = id => document.getElementById(id);
+const db = window.supabase?.createClient
+  ? window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{
+      auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}
+    })
+  : null;
+
+const pages = {home:$("homePage"),auth:$("authPage"),dashboard:$("dashboardPage"),order:$("orderPage")};
+const authViews = ["loginView","signupView","forgotView","resetView"];
+let currentUser = null;
+let selectedProduct = null;
+let recoveryMode = false;
+let activeCategory = "Alla";
+
+const products = [
+  {id:"landing",name:"Starter Website",category:"Webbplatser",description:"En snygg och mobilanpassad landningssida för en idé, tjänst eller mindre verksamhet.",price:3490,icon:"✦",label:"Från"},
+  {id:"business",name:"Business Website",category:"Webbplatser",description:"En professionell webbplats med flera sidor, kontaktinformation och responsiv design.",price:6990,icon:"◈",label:"Från"},
+  {id:"portfolio",name:"Portfolio Website",category:"Webbplatser",description:"En personlig portfolio för att visa upp projekt, erfarenheter och arbete.",price:3490,icon:"▣",label:"Från"},
+  {id:"shop",name:"E-commerce Website",category:"Webbshoppar",description:"En webbshop med produktpresentation och grundläggande butiksfunktioner. Betallösning offereras separat.",price:12990,icon:"🛍",label:"Från"},
+  {id:"webapp",name:"Web App Starter",category:"Webbappar",description:"En enklare webbapplikation med användargränssnitt och grundläggande funktioner.",price:9990,icon:"⌘",label:"Från"},
+  {id:"custom",name:"Custom Software",category:"Webbappar",description:"En skräddarsydd digital lösning byggd efter dina behov och önskemål.",price:null,icon:"◎",label:"Offert"},
+  {id:"design",name:"UI / UX Design",category:"Design",description:"Design av gränssnitt och användarflöden för en webbplats eller app.",price:2490,icon:"✧",label:"Från"},
+  {id:"maintenance",name:"Website Care",category:"Support",description:"Enklare uppdateringar och löpande underhåll av en befintlig webbplats.",price:499,icon:"↻",label:"Från / månad"},
+  {id:"bugfix",name:"Bug Fix Session",category:"Support",description:"Hjälp med att undersöka och åtgärda mindre problem i en webbplats.",price:690,icon:"⌕",label:"Från"}
+];
+
+function formatPrice(price){return new Intl.NumberFormat("sv-SE").format(price)+" kr"}
+function showPage(name){
+  Object.entries(pages).forEach(([key,el])=>el.classList.toggle("hidden",key!==name));
+  $("mainNav").classList.toggle("hidden",name!=="home");
+  $("loginButtonTop").classList.toggle("hidden",name!=="home");
+  $("dashboardButton").classList.toggle("hidden",name!=="home"||!currentUser);
+  window.scrollTo({top:0,behavior:"auto"});
+}
+function message(el,text,type="success"){el.textContent=text;el.className="message "+type}
+function clearMessage(el){el.textContent="";el.className="message"}
+function showAuth(view="loginView"){
+  authViews.forEach(id=>$(id).classList.toggle("hidden",id!==view));
+  clearMessage($("authMessage"));showPage("auth");
+}
+function showHome(){recoveryMode=false;showPage("home")}
+function showDashboard(user){
+  currentUser=user;
+  const name=user.user_metadata?.full_name?.trim()||"Medlem";
+  $("greeting").textContent="Välkommen, "+name+"!";
+  $("profileName").textContent=name;
+  $("profileEmail").textContent=user.email||"-";
+  $("profileCreated").textContent=user.created_at?new Date(user.created_at).toLocaleDateString("sv-SE"):"-";
+  $("editName").value=name;$("profileForm").classList.add("hidden");
+  clearMessage($("dashboardMessage"));showPage("dashboard");loadOrders();
+}
+function showOrder(product){
+  if(!db){showAuth("loginView");message($("authMessage"),"Supabase är inte tillgängligt just nu.","error");return}
+  if(!currentUser){showAuth("loginView");message($("authMessage"),"Logga in eller skapa ett konto för att skicka en projektförfrågan.");return}
+  selectedProduct=product||null;
+  $("selectedName").textContent=product?product.name:"Eget projekt";
+  $("selectedPrice").textContent=product?(product.price?product.label+" "+formatPrice(product.price):"Offert"):"Prisförslag lämnas efter genomgång";
+  $("orderTitle").textContent=product?"Förfrågan: "+product.name+".":"Berätta om ditt projekt.";
+  $("customerName").value=currentUser.user_metadata?.full_name||"";
+  $("customerEmail").value=currentUser.email||"";
+  $("projectDetails").value="";clearMessage($("orderMessage"));showPage("order");
+}
+
+function renderProducts(){
+  const term=$("search").value.trim().toLowerCase();
+  const filtered=products.filter(p=>(activeCategory==="Alla"||p.category===activeCategory)&&
+    (p.name+" "+p.description+" "+p.category).toLowerCase().includes(term));
+  $("products").replaceChildren();
+  if(!filtered.length){const empty=document.createElement("div");empty.className="empty";empty.textContent="Inga tjänster hittades."; $("products").append(empty);return}
+  filtered.forEach(p=>{
+    const card=document.createElement("article");card.className="product";
+    const image=document.createElement("div");image.className="product-image";image.textContent=p.icon;
+    const info=document.createElement("div");info.className="product-info";
+    const cat=document.createElement("div");cat.className="product-category";cat.textContent=p.category;
+    const title=document.createElement("h3");title.textContent=p.name;
+    const desc=document.createElement("p");desc.className="product-description";desc.textContent=p.description;
+    const bottom=document.createElement("div");bottom.className="product-bottom";
+    const price=document.createElement("div");price.className="price";price.textContent=p.price?formatPrice(p.price):"Offert";
+    const small=document.createElement("small");small.textContent=p.price?p.label:"Anpassat pris";price.append(small);
+    const buy=document.createElement("button");buy.className="btn buy";buy.textContent="Välj tjänst ↗";buy.addEventListener("click",()=>showOrder(p));
+    bottom.append(price,buy);info.append(cat,title,desc,bottom);card.append(image,info);$("products").append(card);
+  });
+}
+document.querySelectorAll(".category").forEach(button=>button.addEventListener("click",()=>{
+  activeCategory=button.dataset.category;
+  document.querySelectorAll(".category").forEach(b=>b.classList.toggle("active",b===button));
+  renderProducts();
+}));
+$("search").addEventListener("input",renderProducts);
+
+async function withButton(id,loadingText,callback){
+  const button=$(id),old=button.textContent;button.disabled=true;button.textContent=loadingText;
+  try{return await callback()}finally{button.disabled=false;button.textContent=old}
+}
+function redirectUrl(){
+  if(location.protocol==="file:")throw new Error("Öppna sidan via en webbserver eller publicera den först.");
+  return location.origin+location.pathname;
+}
+function requireDb(){
+  if(!db)throw new Error("Supabase kunde inte laddas. Kontrollera internetanslutningen och konfigurationen.");
+}
+
+// LOGIN
+$("loginForm").addEventListener("submit",async e=>{
+  e.preventDefault();clearMessage($("authMessage"));
+  try{requireDb();await withButton("loginSubmit","Loggar in...",async()=>{
+    const {error}=await db.auth.signInWithPassword({email:$("loginEmail").value.trim(),password:$("loginPassword").value});
+    if(error)throw error;
+  })}catch(err){message($("authMessage"),err.message,"error")}
+});
+
+// SIGNUP
+$("signupForm").addEventListener("submit",async e=>{
+  e.preventDefault();clearMessage($("authMessage"));
+  const name=$("signupName").value.trim();
+  if(name.length<2){message($("authMessage"),"Ange ett namn med minst två tecken.","error");return}
+  try{requireDb();await withButton("signupSubmit","Skapar konto...",async()=>{
+    const {data,error}=await db.auth.signUp({email:$("signupEmail").value.trim(),password:$("signupPassword").value,options:{data:{full_name:name},emailRedirectTo:redirectUrl()}});
+    if(error)throw error;
+    if(!data.session)message($("authMessage"),"Kontot har skapats. Kontrollera din e-post för att bekräfta adressen.");
+  })}catch(err){message($("authMessage"),err.message,"error")}
+});
+
+// FORGOT PASSWORD
+$("forgotForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  try{requireDb();await withButton("forgotSubmit","Skickar...",async()=>{
+    const {error}=await db.auth.resetPasswordForEmail($("forgotEmail").value.trim(),{redirectTo:redirectUrl()});
+    if(error)throw error;message($("authMessage"),"Om adressen är registrerad skickas ett återställningsmejl.");
+  })}catch(err){message($("authMessage"),err.message,"error")}
+});
+
+// RESET PASSWORD
+$("resetForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  if($("newPassword").value!==$("confirmPassword").value){message($("authMessage"),"Lösenorden matchar inte.","error");return}
+  try{requireDb();await withButton("resetSubmit","Sparar...",async()=>{
+    const {data,error}=await db.auth.updateUser({password:$("newPassword").value});
+    if(error)throw error;recoveryMode=false;history.replaceState({},document.title,location.pathname);
+    showDashboard(data.user);message($("dashboardMessage"),"Ditt lösenord har uppdaterats.");
+  })}catch(err){message($("authMessage"),err.message,"error")}
+});
+
+// PROFILE
+$("editProfileButton").addEventListener("click",()=>$("profileForm").classList.toggle("hidden"));
+$("profileForm").addEventListener("submit",async e=>{
+  e.preventDefault();const name=$("editName").value.trim();
+  if(name.length<2){message($("dashboardMessage"),"Ange minst två tecken.","error");return}
+  try{await withButton("saveProfileButton","Sparar...",async()=>{
+    const {data,error}=await db.auth.updateUser({data:{full_name:name}});
+    if(error)throw error;showDashboard(data.user);message($("dashboardMessage"),"Profilen har uppdaterats.");
+  })}catch(err){message($("dashboardMessage"),err.message,"error")}
+});
+
+// PROJECT REQUESTS
+$("orderForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  if(!currentUser){showAuth("loginView");return}
+  const details=$("projectDetails").value.trim();
+  if(details.length<10){message($("orderMessage"),"Beskriv projektet med minst 10 tecken.","error");return}
+  const order={
+    user_id:currentUser.id,
+    customer_name:$("customerName").value.trim(),
+    customer_email:$("customerEmail").value.trim(),
+    product_id:selectedProduct?.id||"custom-project",
+    product_name:selectedProduct?.name||"Eget projekt",
+    price:selectedProduct?.price??null,
+    details,
+    status:"new"
+  };
+  try{await withButton("submitOrder","Skickar förfrågan...",async()=>{
+    const {error}=await db.from("orders").insert(order);
+    if(error)throw error;
+    $("orderForm").reset();message($("orderMessage"),"Din projektförfrågan har skickats!");
+    selectedProduct=null;
+  })}catch(err){message($("orderMessage"),"Kunde inte spara förfrågan. Kontrollera att orders-tabellen och dess RLS-regler är skapade. "+err.message,"error")}
+});
+
+// ORDER HISTORY
+async function loadOrders(){
+  if(!currentUser||!db)return;
+  $("orderHistory").textContent="Laddar förfrågningar...";
+  const {data,error}=await db.from("orders").select("id,product_name,price,status,created_at")
+    .eq("user_id",currentUser.id).order("created_at",{ascending:false});
+  $("orderHistory").replaceChildren();
+  if(error){const p=document.createElement("p");p.style.color="var(--muted)";p.style.fontSize="11px";p.textContent="Kunde inte hämta orderhistoriken. Kontrollera tabellen och RLS-inställningarna."; $("orderHistory").append(p);return}
+  if(!data?.length){const p=document.createElement("p");p.style.color="var(--muted)";p.style.fontSize="11px";p.textContent="Du har inga projektförfrågningar ännu."; $("orderHistory").append(p);return}
+  data.forEach(order=>{
+    const item=document.createElement("div");item.className="order-item";
+    const title=document.createElement("strong");title.textContent=order.product_name;
+    const p=document.createElement("p");const date=new Date(order.created_at).toLocaleDateString("sv-SE");
+    p.textContent=date+" · "+(order.price?formatPrice(order.price):"Offert")+" · Status: "+order.status;p.className="status";
+    item.append(title,p);$("orderHistory").append(item);
+  });
+}
+
+// NAVIGATION
+$("loginButtonTop").addEventListener("click",()=>showAuth("loginView"));
+$("dashboardButton").addEventListener("click",()=>currentUser&&showDashboard(currentUser));
+document.querySelectorAll("[data-login]").forEach(b=>b.addEventListener("click",()=>showAuth("signupView")));
+$("homeButton").addEventListener("click",()=>currentUser?showDashboard(currentUser):showHome());
+$("customProjectButton").addEventListener("click",()=>showOrder(null));
+$("newProjectButton").addEventListener("click",()=>showOrder(null));
+$("cancelOrder").addEventListener("click",()=>currentUser?showDashboard(currentUser):showHome());
+$("backHome").addEventListener("click",()=>currentUser&&!recoveryMode?showDashboard(currentUser):showHome());
+$("signupLink").addEventListener("click",()=>showAuth("signupView"));
+$("forgotLink").addEventListener("click",()=>showAuth("forgotView"));
+$("backToLogin1").addEventListener("click",()=>showAuth("loginView"));
+$("backToLogin2").addEventListener("click",()=>showAuth("loginView"));
+$("logoutButton").addEventListener("click",async()=>{
+  try{const {error}=await db.auth.signOut();if(error)throw error}
+  catch(err){message($("dashboardMessage"),err.message,"error")}
+});
+
+// AUTH STATE: håll callbacken snabb och gör sidbytet efter callbacken.
+if(db){
+  db.auth.onAuthStateChange((event,session)=>{
+    queueMicrotask(()=>{
+      if(event==="PASSWORD_RECOVERY"){recoveryMode=true;showAuth("resetView");message($("authMessage"),"Ange ditt nya lösenord.");return}
+      if(event==="SIGNED_OUT"){currentUser=null;recoveryMode=false;showHome();return}
+      if(recoveryMode)return;
+      if(session?.user)showDashboard(session.user);
+      else if(event==="INITIAL_SESSION"){currentUser=null;showHome()}
+    });
+  });
+}else{
+  showAuth("loginView");
+  message($("authMessage"),"Supabase kunde inte laddas. Kontrollera internetanslutningen.","error");
+}
+$("year").textContent=new Date().getFullYear();
+renderProducts();
+})();
+</script>
+</body>
+</html>
